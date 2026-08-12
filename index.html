@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Analyse — MeDirect</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg:      #0f1117;
+    --surface: #1a1d27;
+    --border:  #2a2d3a;
+    --accent:  #3b82f6;
+    --green:   #10b981;
+    --red:     #ef4444;
+    --warn:    #f59e0b;
+    --text:    #e2e8f0;
+    --muted:   #64748b;
+    --mono:    'JetBrains Mono', monospace;
+    --sans:    'Inter', sans-serif;
+    --radius:  10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; padding: 20px 16px; }
+  .container { max-width: 960px; margin: 0 auto; }
+
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .logo { width: 40px; height: 40px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  h1 { font-size: 18px; font-weight: 600; }
+  h1 span { color: var(--muted); font-weight: 400; font-size: 13px; display: block; margin-top: 2px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--surface); padding: 4px; border-radius: var(--radius); border: 1px solid var(--border); }
+  .tab { flex: 1; padding: 9px; text-align: center; font-size: 13px; font-weight: 500; border-radius: 7px; cursor: pointer; color: var(--muted); transition: all 0.15s; border: none; background: none; }
+  .tab.active { background: var(--accent); color: white; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* SECTION LABEL */
+  .label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+
+  /* INPUT */
+  input, select {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 12px;
+    color: var(--text); font-family: var(--sans); font-size: 13px;
+    width: 100%;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  input[type="password"] { font-family: var(--mono); }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: opacity 0.15s, transform 0.1s; white-space: nowrap; }
+  .btn:hover { opacity: 0.85; }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary  { background: var(--accent); color: white; }
+  .btn-green    { background: var(--green);  color: white; }
+  .btn-danger   { background: var(--red);    color: white; }
+  .btn-ghost    { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .btn-row      { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+  /* UPLOAD ZONE */
+  .upload-zone { border: 2px dashed var(--border); border-radius: 12px; padding: 28px 20px; text-align: center; cursor: pointer; transition: all 0.2s; margin-bottom: 16px; position: relative; }
+  .upload-zone:hover { border-color: var(--accent); background: rgba(59,130,246,0.05); }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .upload-zone p { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+  /* POSITIE TABEL (beheer) */
+  .pos-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+  .pos-table th { background: var(--surface); padding: 8px 10px; text-align: left; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border); }
+  .pos-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .pos-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .pos-table input { padding: 5px 8px; font-size: 12px; border-radius: 6px; }
+
+  /* TOTALS */
+  .totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .total-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .total-card .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .total-card .val { font-size: 18px; font-weight: 600; font-family: var(--mono); }
+
+  /* RESULTAAT TABEL */
+  .table-wrap { overflow-x: auto; margin-bottom: 20px; }
+  table.result { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.result th { background: var(--surface); padding: 8px 10px; text-align: left; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  table.result td { padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  table.result tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* AI BOX */
+  .ai-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 20px; }
+  .ai-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .ai-header h2 { font-size: 14px; font-weight: 600; }
+  .ai-badge { font-size: 10px; padding: 2px 8px; background: rgba(59,130,246,0.15); color: var(--accent); border-radius: 20px; font-weight: 500; }
+  .ai-content { line-height: 1.8; font-size: 13px; }
+  .ai-content h3 { color: var(--accent); font-size: 12px; margin: 14px 0 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .ai-content ul { padding-left: 16px; }
+  .ai-content li { margin-bottom: 3px; }
+  .ai-content strong { color: var(--green); }
+
+  .pos  { color: var(--green); }
+  .neg  { color: var(--red); }
+  .neu  { color: var(--muted); }
+
+  .status { font-size: 12px; color: var(--muted); margin-bottom: 14px; min-height: 18px; }
+  .status.err { color: var(--red); }
+  .status.ok  { color: var(--green); }
+
+  .hidden { display: none !important; }
+
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.2); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .saved-badge { font-size: 11px; color: var(--green); margin-left: 8px; }
+  .row-gap { display: flex; gap: 10px; margin-bottom: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .row-gap > div { flex: 1; min-width: 120px; }
+  .row-gap > div label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo">📊</div>
+    <div>
+      <h1>Portfolio Analyse <span>MeDirect → AI aanbevelingen</span></h1>
+    </div>
+    <div style="margin-left:auto;font-size:12px;color:var(--muted)" id="savedInfo"></div>
+  </header>
+
+  <!-- API KEY -->
+  <div style="margin-bottom:20px;">
+    <div class="label">Groq API Key</div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <input type="password" id="apiKey" placeholder="sk-ant-..." style="max-width:420px;" oninput="slaApiKeyOp()" />
+      <span style="font-size:12px;color:var(--muted);">Gratis API key van console.groq.com</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="toonTab('beheer')">📋 Mijn posities</button>
+    <button class="tab" onclick="toonTab('analyse')">🤖 Analyse & Advies</button>
+  </div>
+
+  <!-- TAB: BEHEER -->
+  <div class="tab-content active" id="tab-beheer">
+
+    <div class="btn-row">
+      <button class="btn btn-green" onclick="voegToe()">+ Positie toevoegen</button>
+      <label class="btn btn-ghost" style="cursor:pointer;">
+        📂 CSV importeren
+        <input type="file" accept=".csv,.txt" style="display:none;" onchange="importeerCSV(this)" />
+      </label>
+      <button class="btn btn-ghost" onclick="laadVoorbeeld()">Laad voorbeelddata</button>
+      <button class="btn btn-danger" onclick="verwijderAlles()" style="margin-left:auto;">🗑 Alles verwijderen</button>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="pos-table" id="posTable">
+        <thead>
+          <tr>
+            <th>Naam</th>
+            <th>Ticker (Yahoo)</th>
+            <th>Aantal</th>
+            <th>Aankoopprijs (€)</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="posBody"></tbody>
+      </table>
+    </div>
+
+    <div style="font-size:12px;color:var(--muted);margin-top:8px;">
+      💾 Posities worden automatisch opgeslagen in je browser. Ze zijn er de volgende keer nog.
+    </div>
+  </div>
+
+  <!-- TAB: ANALYSE -->
+  <div class="tab-content" id="tab-analyse">
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="analyseBtn" onclick="startAnalyse()">
+        🤖 Analyseer portefeuille
+      </button>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <!-- TOTALS -->
+    <div class="totals hidden" id="totalsSection">
+      <div class="total-card"><div class="lbl">Aankoopwaarde</div><div class="val" id="totAankoop">—</div></div>
+      <div class="total-card"><div class="lbl">Huidige waarde</div><div class="val" id="totHuidig">—</div></div>
+      <div class="total-card"><div class="lbl">Winst / Verlies</div><div class="val" id="totWinst">—</div></div>
+      <div class="total-card"><div class="lbl">Rendement</div><div class="val" id="totRend">—</div></div>
+    </div>
+
+    <!-- RESULTAAT TABEL -->
+    <div class="table-wrap hidden" id="tableSection">
+      <div class="label" style="margin-bottom:10px;">Live overzicht</div>
+      <table class="result">
+        <thead>
+          <tr>
+            <th>Naam</th><th>Ticker</th><th>Aantal</th>
+            <th>Aankoop</th><th>Live koers</th><th>Dag %</th>
+            <th>Waarde</th><th>W/V</th><th>Rendement</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- AI ANALYSE -->
+    <div class="ai-box hidden" id="analyseSection">
+      <div class="ai-header">
+        <h2>🤖 AI Analyse & Aanbevelingen</h2>
+        <span class="ai-badge">Groq LLaMA 3.3</span>
+        <span style="margin-left:auto;font-size:11px;color:var(--muted);" id="analyseTimestamp"></span>
+      </div>
+      <div class="ai-content" id="analyseContent"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─── DATA OPSLAG ──────────────────────────────────────────────────────────────
+const OPSLAG_KEY = 'medirect_portfolio_v2';
+const APIKEY_KEY = 'medirect_groq_apikey';
+
+function laadData() {
+  try { return JSON.parse(localStorage.getItem(OPSLAG_KEY)) || []; }
+  catch { return []; }
+}
+
+function slaOp(data) {
+  localStorage.setItem(OPSLAG_KEY, JSON.stringify(data));
+  toonOpslagInfo();
+}
+
+function slaApiKeyOp() {
+  const key = document.getElementById('apiKey').value;
+  localStorage.setItem(APIKEY_KEY, key);
+}
+
+function toonOpslagInfo() {
+  const data = laadData();
+  const el = document.getElementById('savedInfo');
+  if (data.length) {
+    const d = new Date();
+    el.textContent = `💾 ${data.length} posities opgeslagen`;
+  }
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+function toonTab(naam) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['beheer','analyse'][i] === naam));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + naam).classList.add('active');
+}
+
+// ─── TABEL RENDEREN ───────────────────────────────────────────────────────────
+function renderTabel() {
+  const data = laadData();
+  const tbody = document.getElementById('posBody');
+  tbody.innerHTML = '';
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">Geen posities. Voeg er toe of importeer een CSV.</td></tr>';
+    return;
+  }
+  data.forEach((p, i) => {
+    tbody.innerHTML += `<tr>
+      <td><input value="${p.naam}" onchange="updateVeld(${i},'naam',this.value)" placeholder="Naam" /></td>
+      <td><input value="${p.ticker}" onchange="updateVeld(${i},'ticker',this.value)" placeholder="NVDA" style="font-family:var(--mono);" /></td>
+      <td><input value="${p.aantal}" onchange="updateVeld(${i},'aantal',this.value)" type="number" step="any" min="0" /></td>
+      <td><input value="${p.aankoopprijs}" onchange="updateVeld(${i},'aankoopprijs',this.value)" type="number" step="any" min="0" /></td>
+      <td><button class="btn btn-danger" style="padding:5px 10px;font-size:12px;" onclick="verwijderRij(${i})">✕</button></td>
+    </tr>`;
+  });
+}
+
+function updateVeld(i, veld, waarde) {
+  const data = laadData();
+  data[i][veld] = waarde;
+  slaOp(data);
+}
+
+function verwijderRij(i) {
+  const data = laadData();
+  data.splice(i, 1);
+  slaOp(data);
+  renderTabel();
+}
+
+function voegToe() {
+  const data = laadData();
+  data.push({ naam: '', ticker: '', aantal: 1, aankoopprijs: 0 });
+  slaOp(data);
+  renderTabel();
+  // Focus op laatste rij
+  const inputs = document.querySelectorAll('#posBody tr:last-child input');
+  if (inputs[0]) inputs[0].focus();
+}
+
+function verwijderAlles() {
+  if (!confirm('Ben je zeker dat je alle posities wil verwijderen?')) return;
+  slaOp([]);
+  renderTabel();
+}
+
+// ─── CSV IMPORT ───────────────────────────────────────────────────────────────
+function importeerCSV(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const tekst = e.target.result;
+    const posities = parseCSV(tekst);
+    if (!posities.length) { alert('Geen geldige posities gevonden in CSV.\n\nVerwacht formaat:\nNaam;Ticker;Aantal;Aankoopprijs'); return; }
+    if (laadData().length && !confirm(`Wil je de ${posities.length} posities uit de CSV toevoegen aan je huidige posities? (Klik Annuleer om te vervangen)`)) {
+      slaOp(posities);
+    } else {
+      const bestaand = laadData();
+      slaOp([...bestaand, ...posities]);
+    }
+    renderTabel();
+    alert(`✅ ${posities.length} posities geïmporteerd!`);
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function parseCSV(tekst) {
+  const regels = tekst.trim().split('\n').filter(r => r.trim());
+  const sep = regels[0].includes(';') ? ';' : ',';
+  const headers = regels[0].split(sep).map(h => h.trim().toLowerCase().replace(/"/g,''));
+  const result = [];
+  regels.slice(1).forEach(r => {
+    const cols = r.split(sep).map(c => c.trim().replace(/"/g,''));
+    if (cols.length < 2) return;
+    // Probeer kolommen te mappen op naam/ticker/aantal/aankoopprijs
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = cols[i] || '');
+    const naam    = obj['naam'] || obj['name'] || cols[0] || '';
+    const ticker  = obj['ticker'] || obj['symbol'] || cols[1] || '';
+    const aantal  = parseFloat((obj['aantal'] || obj['quantity'] || obj['shares'] || cols[2] || '0').replace(',','.')) || 0;
+    const aankoop = parseFloat((obj['aankoopprijs'] || obj['price'] || obj['purchase price'] || obj['gemiddelde aankoopkoers'] || cols[3] || '0').replace(',','.')) || 0;
+    if (naam && ticker) result.push({ naam, ticker, aantal, aankoopprijs: aankoop });
+  });
+  return result;
+}
+
+function laadVoorbeeld() {
+  const voorbeeldData = [
+    { naam: 'Amundi S&P 500',           ticker: 'CSP1.PA',  aantal: 110, aankoopprijs: 119.71 },
+    { naam: 'iShares NASDAQ 100',        ticker: 'SXRV.DE',  aantal: 217, aankoopprijs: 13.30  },
+    { naam: 'VanEck Semiconductors',     ticker: 'SMH.DE',   aantal: 29,  aankoopprijs: 84.11  },
+    { naam: 'Vanguard FTSE All-World',   ticker: 'VWRL.DE',  aantal: 10,  aankoopprijs: 167.96 },
+    { naam: 'WisdomTree Physical Gold',  ticker: 'PHAU.AS',  aantal: 163, aankoopprijs: 320.38 },
+    { naam: 'MSCI World Healthcare',     ticker: 'XDWH.DE',  aantal: 50,  aankoopprijs: 50.59  },
+    { naam: 'Alphabet',                  ticker: 'GOOGL',    aantal: 3,   aankoopprijs: 202.68 },
+    { naam: 'Nvidia',                    ticker: 'NVDA',     aantal: 2,   aankoopprijs: 122.70 },
+    { naam: 'Meta Platforms',            ticker: 'META',     aantal: 1,   aankoopprijs: 638.17 },
+    { naam: 'Microsoft',                 ticker: 'MSFT',     aantal: 1,   aankoopprijs: 529.02 },
+    { naam: 'Hilton Worldwide',          ticker: 'HLT',      aantal: 2,   aankoopprijs: 258.88 },
+    { naam: 'Rigetti Computing',         ticker: 'RGTI',     aantal: 2,   aankoopprijs: 38.38  },
+  ];
+  slaOp(voorbeeldData);
+  renderTabel();
+  setStatus('Voorbeelddata geladen — ga naar Analyse & Advies', '');
+}
+
+// ─── KOERSEN ──────────────────────────────────────────────────────────────────
+async function haalKoers(ticker) {
+  try {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?interval=1d&range=2d`;
+    const proxy = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+    const resp = await fetch(proxy, { signal: AbortSignal.timeout(8000) });
+    const data = await resp.json();
+    const parsed = JSON.parse(data.contents);
+    const meta = parsed.chart.result[0].meta;
+    return {
+      koers:     meta.regularMarketPrice,
+      prevClose: meta.previousClose || meta.chartPreviousClose,
+      currency:  meta.currency
+    };
+  } catch { return null; }
+}
+
+// ─── FORMAT HELPERS ───────────────────────────────────────────────────────────
+const fmt  = (n, d=2) => new Intl.NumberFormat('nl-BE', { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+const fPct = n => `<span class="${n>=0?'pos':'neg'}">${n>=0?'+':''}${fmt(n)}%</span>`;
+const fEur = n => `<span class="${n>=0?'pos':'neg'}">${n>=0?'+':'-'}€${fmt(Math.abs(n))}</span>`;
+
+function setStatus(msg, type='') {
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.className = 'status ' + type;
+}
+
+// ─── ANALYSE ──────────────────────────────────────────────────────────────────
+async function startAnalyse() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const posities = laadData();
+
+  if (!apiKey) { setStatus('❌ Voer eerst je Claude API key in (tabblad bovenaan)', 'err'); return; }
+  if (!posities.length) { setStatus('❌ Geen posities gevonden. Voeg posities toe in "Mijn posities"', 'err'); return; }
+
+  const btn = document.getElementById('analyseBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Bezig...';
+  ['totalsSection','tableSection','analyseSection'].forEach(id => document.getElementById(id).classList.add('hidden'));
+
+  // Koersen ophalen
+  const koersen = [];
+  let totAankoop = 0, totHuidig = 0;
+
+  for (let i = 0; i < posities.length; i++) {
+    const p = posities[i];
+    setStatus(`📈 Koers ophalen ${i+1}/${posities.length}: ${p.ticker}...`);
+    const k = await haalKoers(p.ticker);
+    const aantal  = parseFloat(p.aantal) || 0;
+    const aankoop = parseFloat(p.aankoopprijs) || 0;
+    const live    = k?.koers || null;
+    const prev    = k?.prevClose || null;
+    const dagPct  = (live && prev) ? ((live - prev) / prev * 100) : null;
+    const aw      = aantal * aankoop;
+    const hw      = live ? aantal * live : null;
+    const wv      = hw !== null ? hw - aw : null;
+    const rend    = (wv !== null && aw) ? (wv / aw * 100) : null;
+    totAankoop += aw;
+    if (hw) totHuidig += hw;
+    koersen.push({ ...p, aantal, aankoop, live, dagPct, aw, hw, wv, rend });
+  }
+
+  // Totalen tonen
+  const totWv   = totHuidig - totAankoop;
+  const totRend = totAankoop ? (totWv / totAankoop * 100) : 0;
+  document.getElementById('totAankoop').textContent = '€' + fmt(totAankoop);
+  document.getElementById('totHuidig').textContent  = '€' + fmt(totHuidig);
+  document.getElementById('totWinst').innerHTML     = fEur(totWv);
+  document.getElementById('totRend').innerHTML      = fPct(totRend);
+  document.getElementById('totalsSection').classList.remove('hidden');
+
+  // Tabel tonen
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  koersen.forEach(p => {
+    tbody.innerHTML += `<tr>
+      <td>${p.naam}</td>
+      <td style="font-family:var(--mono);color:var(--muted)">${p.ticker}</td>
+      <td style="font-family:var(--mono)">${p.aantal}</td>
+      <td style="font-family:var(--mono)">€${fmt(p.aankoop)}</td>
+      <td style="font-family:var(--mono)">${p.live ? '€'+fmt(p.live) : '<span class="neu">—</span>'}</td>
+      <td>${p.dagPct !== null ? fPct(p.dagPct) : '<span class="neu">—</span>'}</td>
+      <td style="font-family:var(--mono)">${p.hw ? '€'+fmt(p.hw) : '<span class="neu">—</span>'}</td>
+      <td>${p.wv !== null ? fEur(p.wv) : '<span class="neu">—</span>'}</td>
+      <td>${p.rend !== null ? fPct(p.rend) : '<span class="neu">—</span>'}</td>
+    </tr>`;
+  });
+  document.getElementById('tableSection').classList.remove('hidden');
+
+  // Claude analyse
+  setStatus('🤖 Groq analyseert je portefeuille...');
+  const portfolioJson = JSON.stringify(koersen.map(p => ({
+    naam: p.naam, ticker: p.ticker, aantal: p.aantal,
+    aankoopprijs: p.aankoop, live_koers: p.live,
+    dag_pct: p.dagPct ? +p.dagPct.toFixed(2) : null,
+    aankoop_waarde: +p.aw.toFixed(2),
+    huidige_waarde: p.hw ? +p.hw.toFixed(2) : null,
+    winst_verlies: p.wv ? +p.wv.toFixed(2) : null,
+    rendement_pct: p.rend ? +p.rend.toFixed(2) : null,
+  })), null, 2);
+
+  const prompt = `Je bent een ervaren financieel analist. Analyseer de volgende beleggingsportefeuille van een Belgische particuliere belegger en geef concrete aanbevelingen.
+
+PORTEFEUILLE (live koersen na sluiting markten):
+${portfolioJson}
+
+TOTALEN:
+- Aankoopwaarde: €${fmt(totAankoop)}
+- Huidige waarde: €${fmt(totHuidig)}  
+- Winst/Verlies: €${fmt(totWv)} (${fmt(totRend)}%)
+
+Geef een concrete analyse met deze secties:
+
+## 📈 Dagoverzicht
+Beste en slechtste performer van vandaag. Opvallende bewegingen.
+
+## 🎯 Top 3 aanbevelingen
+Concrete acties voor morgen: wat verkopen, bijkopen of vasthouden en waarom. Vermeld naam, ticker en richtprijs.
+
+## ⚠️ Risico's & waarschuwingen  
+Posities met groot verlies. Concentratierisico's in de portefeuille.
+
+## 💡 Portefeuille optimalisatie
+Concrete tips om spreiding en rendement te verbeteren.
+
+Wees praktisch en beknopt. Gebruik euro bedragen. Houd rekening met Belgische belastingen (10% meerwaardebelasting boven €10.000 vrijstelling per jaar, TOB bij transacties). Dit is geen officieel financieel advies.`;
+
+  try {
+    const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: prompt }] })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json();
+      throw new Error(err.error?.message || `HTTP ${resp.status}`);
+    }
+
+    const data = await resp.json();
+    const tekst = data.choices[0].message.content;
+    const html = tekst
+      .replace(/## (.*)/g, '<h3>$1</h3>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/^- (.*)/gm, '<li>$1</li>')
+      .replace(/\n\n/g, '<br><br>')
+      .replace(/\n/g, '<br>');
+
+    document.getElementById('analyseContent').innerHTML = html;
+    document.getElementById('analyseTimestamp').textContent = 'Gegenereerd op ' + new Date().toLocaleString('nl-BE');
+    document.getElementById('analyseSection').classList.remove('hidden');
+    setStatus('✅ Analyse voltooid!', 'ok');
+
+  } catch(err) {
+    setStatus('❌ Groq API fout: ' + err.message, 'err');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '🤖 Analyseer portefeuille';
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+window.onload = () => {
+  // Herstel API key
+  const savedKey = localStorage.getItem(APIKEY_KEY);
+  if (savedKey) document.getElementById('apiKey').value = savedKey;
+  // Toon posities
+  renderTabel();
+  toonOpslagInfo();
+};
+</script>
+</body>
+</html>
